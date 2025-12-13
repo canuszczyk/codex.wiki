@@ -57,6 +57,9 @@ git commit -m "feat: restore devcontainer and release scripts"
 
 **Note:** This prompt lives in `~/.claude/commands/port-release.md` (outside the repo) and is bootstrapped from the wiki by the devcontainer setup. It does not need to be restored from the backup branch.
 
+**Fallback:** If the backup branch is lost, devcontainer files can be recreated from the wiki:
+- See [[Devcontainer Files]] for full copies of `devcontainer.json` and `post-create-command.sh`
+
 ---
 
 ## Step 4: Implement Notification System

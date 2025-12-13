@@ -7,6 +7,7 @@
 - [[CodexAW Features]] - Complete list of customizations
 - [[Port Release Guide]] - How to port features to new upstream releases
 - [[Notification System]] - Detailed notification event documentation
+- [[Devcontainer Files]] - Backup of devcontainer configuration files
 
 ## Installation
 
