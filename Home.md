@@ -47,10 +47,20 @@ codex/
 │   └── package.json       # codexaw bin entry
 ├── .devcontainer/         # Development environment
 ├── release_codexaw.sh     # Release automation
-├── build_dist.sh          # Build script
-└── codexreserved/         # Reserved files (survive branch changes)
-    └── port-release.md    # Porting prompt
+└── build_dist.sh          # Build script
+
+~/.claude/commands/        # Claude Code user commands (persistent volume)
+└── port-release.md        # Porting prompt (bootstrapped from wiki)
 ```
+
+## Prompt Storage Architecture
+
+The port-release prompt lives **outside the repo** to survive branch operations:
+
+1. **Source of truth:** [[Port-Release-Prompt]] wiki page
+2. **Runtime location:** `~/.claude/commands/port-release.md`
+3. **Persistence:** Docker volume `claude-code-config` mounted to `~/.claude`
+4. **Bootstrap:** `post-create-command.sh` downloads from wiki on first setup
 
 ## Releases
 
