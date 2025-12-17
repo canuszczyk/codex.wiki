@@ -16,7 +16,16 @@ This prompt contains ALL implementation details needed to port codexaw custom fe
    ```bash
    git tag -l "$ARGUMENTS"
    ```
-   If empty, STOP and report the tag does not exist.
+   If empty, the tag may exist on upstream but not locally. Add the upstream remote (if not already added) and fetch tags:
+   ```bash
+   git remote add upstream https://github.com/openai/codex.git 2>/dev/null || true
+   git fetch upstream --tags
+   ```
+   Then verify again:
+   ```bash
+   git tag -l "$ARGUMENTS"
+   ```
+   If still empty, STOP and report the tag does not exist.
 
 2. **Verify on codexaw branch:**
    ```bash
