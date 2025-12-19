@@ -71,6 +71,61 @@ git commit -m "feat: restore devcontainer and release scripts"
 
 ---
 
+## Step 3.5: Modify Build Script for Fork
+
+The restored `build_dist.sh` tries to download prebuilt binaries from `openai/codex` GitHub Actions, which requires authentication we don't have. Modify it to build locally instead.
+
+### Edit `build_dist.sh`
+
+1. **Remove** the `INSTALL_NATIVE_SCRIPT` variable (around line 7):
+```bash
+# DELETE this line:
+INSTALL_NATIVE_SCRIPT="$ROOT_DIR/codex-cli/scripts/install_native_deps.py"
+```
+
+2. **Remove** the python install_native_deps.py block and replace with a comment:
+```bash
+# REMOVE this entire block:
+if command -v python3 >/dev/null 2>&1; then
+  python3 "$INSTALL_NATIVE_SCRIPT" --component codex "$ROOT_DIR/codex-cli"
+else
+  echo "python3 is required to install native dependencies" >&2
+  exit 1
+fi
+
+# REPLACE with:
+# Skip downloading prebuilt binaries from GitHub Actions (requires auth to openai/codex).
+# Instead, build locally for Linux and create stub directories for other platforms.
+# Users on macOS/Windows should build from source or use official releases.
+```
+
+3. **Replace** the vendor directory setup (after cargo build) with full structure:
+```bash
+# REPLACE the simple mkdir/cp with:
+
+# Create vendor directory structure
+VENDOR_DIR="$ROOT_DIR/codex-cli/vendor"
+rm -rf "$VENDOR_DIR"
+mkdir -p "$VENDOR_DIR"
+
+# Linux x86_64
+LINUX_VENDOR="$VENDOR_DIR/x86_64-unknown-linux-musl/codex"
+mkdir -p "$LINUX_VENDOR"
+cp "$CARGO_TARGET_DIR_OVERRIDE/release/codex" "$LINUX_VENDOR/codex"
+chmod +x "$LINUX_VENDOR/codex"
+
+# Create placeholder directories for other platforms (binary not included)
+mkdir -p "$VENDOR_DIR/aarch64-unknown-linux-musl/codex"
+mkdir -p "$VENDOR_DIR/x86_64-apple-darwin/codex"
+mkdir -p "$VENDOR_DIR/aarch64-apple-darwin/codex"
+mkdir -p "$VENDOR_DIR/x86_64-pc-windows-msvc/codex"
+mkdir -p "$VENDOR_DIR/aarch64-pc-windows-msvc/codex"
+```
+
+**Note:** This release will only include a working binary for Linux x86_64. macOS/Windows users need to build from source.
+
+---
+
 ## Step 4: Implement Notification System
 
 ### 4.1 Replace `codex-rs/core/src/user_notification.rs`
@@ -541,6 +596,7 @@ cargo insta review --manifest-path codex-rs/Cargo.toml
 | **Updates** | Disable auto-update | update_action.rs |
 | **Package** | codexaw bin | package.json |
 | **Release** | Build script | build_dist.sh |
+| **Release** | Skip openai/codex download | build_dist.sh |
 | **Release** | Release script | release_codexaw.sh |
 | **DevEnv** | Container setup | .devcontainer/* |
 | **Docs** | notify config | docs/config.md |
